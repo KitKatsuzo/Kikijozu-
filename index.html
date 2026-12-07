@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ききじょうず道場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 明るい道場。遊びだけど、ちゃんと鍛える。
+   IDEA: 相手とのテーブル＋手元のメモ帳（罫線ノート）
+   PICTURE: 会話そのもの。相手キャラが上、手元にメモ帳
+   COLOUR and TYPE: 藍 #1f2b6b を地に、柿色 #ff6b35 を差し色、紙は白。M PLUS Rounded 1c + Zen Kaku Gothic New
+   LAYOUT: 会話（左）＋メモ帳（右）、600px以下は縦積み */
+:root{color-scheme:light;--bg:#f6f8ff;--ink:#16204a;--sub:#5a6290;--ai:#2f4bff;--soft:#e7edff;--ac:#ff6b35;--paper:#ffffff;--line:#dde3f7;--me:#ffe4d6;--ok:#1f9d6b;--ng:#d8434a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.rd{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;line-height:1.15;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 18px;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--ac);color:#fff}.sec{background:var(--paper);color:var(--ink);border:2px solid var(--line)}
+.top{background:linear-gradient(120deg,#fff0e6,#e7edff);color:var(--ink);padding:clamp(24px,4vw,48px) max(5vw,16px) clamp(20px,3vw,36px);position:relative;overflow:hidden}
+.top h1{font-size:clamp(34px,6vw,52px)}.top p{margin:8px 0 0;color:var(--sub);max-width:36em}
+.top svg.deco{position:absolute;right:max(4vw,10px);bottom:-10px;width:min(300px,38vw);opacity:.95}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.hide{display:none!important}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.lv{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:8px;color:var(--ink);font-weight:400}
+.lv:not(:disabled):hover{border-color:var(--ac)}
+.lv .n{font:800 13px "M PLUS Rounded 1c";color:var(--ac)}.lv h3{font-size:21px}.lv p{margin:0;color:var(--sub);font-size:14px}
+.lv .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}.chip{background:var(--bg);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.lv .best{margin-top:auto;font:800 15px "M PLUS Rounded 1c"}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:14px}
+.tip{border-left:4px solid var(--ac);padding:4px 0 4px 12px}.tip b{display:block}.tip span{color:var(--sub);font-size:14px}
+.note{font-size:13px;color:var(--sub)}
+.htabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:2px solid var(--line);overflow-x:auto}
+.htabs button{background:none;color:var(--sub);border-radius:12px 12px 0 0;font:800 17px "M PLUS Rounded 1c";padding:10px 16px;border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.htabs button.on{color:var(--ink);border-bottom-color:var(--ac)}
+.about{max-width:860px}.about section{margin-bottom:30px}.about h2{font-size:24px;margin-bottom:10px}.about p,.about li{font-size:16px}
+.about ul{padding-left:1.3em;margin:0}.about li{margin-bottom:4px}
+.flow{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;counter-reset:f}
+.flow li{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 14px;counter-increment:f}
+.flow li::before{content:counter(f);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;font:800 14px "M PLUS Rounded 1c";margin-bottom:6px}
+.flow b{display:block}.flow span{font-size:13px;color:var(--sub)}
+.cmp td:last-child,.cmp th:last-child{background:#fff4ec;font-weight:700}.cmp td:first-child{color:var(--sub);font-size:14px;white-space:nowrap}
+/* game */
+.game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;max-width:1240px;margin:0 auto;padding:18px max(3vw,12px) 30px}
+.scene{background:var(--soft);color:var(--ink);border-radius:20px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.scene .who{display:flex;gap:6px}.scene p{margin:0;font-size:14px;color:var(--sub);flex:1 1 220px}
+.scene h2{font-size:20px;width:100%}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.st{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-size:14px;white-space:nowrap}.st b{font:800 18px "M PLUS Rounded 1c"}
+.st.warn{border-color:var(--ac)}
+.meters{display:grid;gap:8px;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.mt{display:grid;grid-template-columns:4.6em minmax(0,1fr) 2.4em 3.4em;gap:8px;align-items:center;font-size:14px}
+.mt i{display:block;height:14px;border-radius:9px;background:var(--line);overflow:hidden}.mt i b{display:block;height:100%;border-radius:9px;transition:width .5s}
+@media(prefers-reduced-motion:reduce){.mt i b{transition:none}}
+.mt strong{font:800 18px "M PLUS Rounded 1c";text-align:right}
+.dl{font:800 14px "M PLUS Rounded 1c";white-space:nowrap}.up{color:var(--ok)}.dn{color:var(--ng)}.zr{color:var(--sub)}
+.why{font-size:13px;color:var(--sub);margin:0}
+.fx{font-size:12px;margin-top:3px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.fx .qq{color:var(--ac);font-weight:800}
+.log{background:var(--paper);border-radius:20px;border:2px solid var(--line);height:min(56vh,520px);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:10px;align-items:flex-end;max-width:88%}
+.msg .b{background:var(--bg);padding:9px 14px;border-radius:16px 16px 16px 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .nm{font-size:12px;color:var(--sub);margin-bottom:2px}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}.msg.me .b{background:var(--me);border-radius:16px 16px 4px 16px}
+.sys{align-self:center;font-size:13px;color:var(--sub);text-align:center;max-width:90%}
+.typing .b{color:var(--sub)}
+.hint{align-self:stretch;background:#fff4ec;border:2px solid var(--ac);border-radius:14px;padding:10px 14px;font-size:14px}.hint b{color:var(--ac)}.hint .ex{display:block;margin-top:4px;font-weight:700}
+.scene svg{transition:transform .3s}
+.inrow{display:flex;gap:8px;margin-top:12px;align-items:flex-end}
+.inrow textarea{flex:1;font:16px/1.5 inherit;font-family:inherit;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);resize:none;min-height:48px;max-height:140px}
+.mic{width:48px;padding:0;background:var(--paper);border:2px solid var(--line);color:var(--ink)}.mic.on{background:var(--ac);color:#fff;border-color:var(--ac);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ac) 30%,transparent)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:14px;align-items:center}
+.ctl label{display:flex;gap:6px;align-items:center;min-height:44px}
+.memo{background:var(--paper);border-radius:6px 20px 20px 6px;border:2px solid var(--line);padding:16px 18px 18px 30px;position:relative;background-image:repeating-linear-gradient(transparent 0 35px,var(--line) 35px 36px);align-self:start}
+.memo::before{content:"";position:absolute;left:14px;top:0;bottom:0;border-left:2px solid color-mix(in srgb,var(--ac) 55%,transparent)}
+.memo h3{font-size:19px;margin-bottom:4px}.memo .note{margin:0 0 8px}
+.memo h4{margin:14px 0 4px;font:800 15px "M PLUS Rounded 1c";display:flex;gap:6px;align-items:center}
+.fld{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px}
+.fld label{font-size:14px;color:var(--sub)}
+.fld input{font:16px inherit;font-family:inherit;padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);min-height:40px}
+.err{color:var(--ng);font-size:14px;margin-top:8px}
+/* result */
+.res{max-width:1100px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;background:var(--soft);color:var(--ink);border-radius:24px;padding:24px}
+.rank{font:800 clamp(72px,14vw,120px)/1 "M PLUS Rounded 1c";color:var(--ac)}
+.hero h2{font-size:clamp(24px,4vw,34px)}.hero p{color:var(--sub);margin:6px 0 0}
+.bars{display:grid;gap:8px;margin-top:14px}.bar{display:grid;grid-template-columns:6em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:9px;background:#fff;overflow:hidden}.bar i b{display:block;height:100%;background:var(--ac)}
+.bar span:last-child{text-align:right;white-space:nowrap}
+.sec2{margin-top:26px}.sec2 h3{font-size:22px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;background:var(--paper);border-radius:14px;overflow:hidden}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:15px}th{font-size:13px;color:var(--sub)}
+.okc{color:var(--ok);font-weight:800}.ngc{color:var(--ng);font-weight:800}
+.fb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.fb div{background:var(--paper);border-radius:16px;padding:14px 18px;border:2px solid var(--line)}.fb ul{margin:6px 0 0;padding-left:1.2em}
+.tl{display:grid;gap:6px}.tr{display:grid;grid-template-columns:3em minmax(0,1fr) 9em;gap:10px;align-items:center;background:var(--paper);border-radius:10px;padding:8px 12px;font-size:14px}
+.tr .mini{display:grid;gap:3px}.tr .mini i{display:block;height:6px;border-radius:4px;background:var(--line)}.tr .mini i b{display:block;height:100%;border-radius:4px}
+.tr .q{color:var(--ac);font-weight:800}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.tabs{display:none}
+@media(max-width:820px){.game{grid-template-columns:1fr}.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1}.tabs button.on{background:var(--ai);color:#fff}.game.t-memo .talk{display:none}.game.t-talk .memo{display:none}}
+@media(max-width:600px){.hero{grid-template-columns:1fr;text-align:center}.top svg.deco{display:none}.tr{grid-template-columns:2.4em minmax(0,1fr)}.tr .mini{grid-column:2}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--sub);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <h1>ききじょうず道場</h1>
+  <p>自然な会話で、信頼と情報の両方をつかむ。相手が自分から話したくなる会話を練習するゲーム。声でもしゃべれます。</p>
+  <svg class="deco" viewBox="0 0 300 120" aria-hidden="true"><rect x="10" y="40" width="150" height="62" rx="26" fill="#2f4bff"/><path d="M40 100l-10 18 30-16z" fill="#2f4bff"/><text x="85" y="80" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="M PLUS Rounded 1c">へぇ〜！</text><rect x="150" y="6" width="140" height="56" rx="24" fill="#ff6b35"/><path d="M262 60l12 16-28-14z" fill="#ff6b35"/><text x="220" y="42" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="M PLUS Rounded 1c">実はな…</text></svg>
+</header>
+
+<main id="home" class="band">
+  <div class="htabs" role="tablist"><button role="tab" id="htLv" class="on" aria-selected="true">レベルをえらぶ</button><button role="tab" id="htAb" aria-selected="false">このサイトについて</button></div>
+  <div id="pLv">
+  <p class="note" style="margin:0 0 14px">どのレベルからでも遊べます。点数は「情報50点＋信頼50点」。相手が自分から話してくれた情報は満点、質問して聞いた情報は半分です。好感度と警戒度は会話中ずっと見えるので、どの一言で動いたかを確かめながら進めます。</p>
+  <div class="lvgrid" id="lvgrid"></div>
+  <p id="noai" class="err hide">AIの相手役の設定がまだ終わっていません（API_URL を設定してください）。</p>
+  </div>
+  <div id="pAb" class="about hide">
+  <section><h2>ねらい</h2>
+    <p>自然な会話の中で、相手との<b>信頼関係を築きながら、相手のことも知れる</b>ようになること。質問攻めで情報を集めるのではなく、相手が「自分から話したくなる」会話を練習します。</p></section>
+  <section><h2>こんな人に</h2>
+    <ul><li>初対面で、何を話せばいいかわからない</li><li>気づくと質問ばかりで、会話が面接みたいになる</li><li>沈黙が怖くて、話が続かない</li></ul></section>
+  <section><h2>遊び方</h2>
+    <ol class="flow"><li><b>レベルを選ぶ</b><span>場面と相手は毎回変わります</span></li><li><b>会話する</b><span>文字でも声でもOK</span></li><li><b>メモする</b><span>わかったことをメモ帳へ</span></li><li><b>採点とふりかえり</b><span>良かった一言と、次に意識すること</span></li></ol>
+    <p>点数は<b>情報50点＋信頼50点</b>。信頼は、好感度・相手が自分から話した回数・警戒度の低さで決まります。情報は、相手が自分から話した・技に乗って話したものは満点、質問して聞いたものは半分です。</p></section>
+  <section><h2>使える4つの技</h2>
+  <div class="tips">
+    <div class="tip"><b>仮説を投げる</b><span>「絶対長男やろ」と外れた推測をすると、相手は訂正したくなる。疑問文ではないので質問に数えられません。</span></div>
+    <div class="tip"><b>芋づるで引く</b><span>帰省の話→家族、バイトの愚痴→住まい。1つの話題から隣の項目へ。</span></div>
+    <div class="tip"><b>先に自分が話す</b><span>自分の出身や弱みを先に出すと、相手も同じ話題で返してくる。</span></div>
+    <div class="tip"><b>ひっかかりを拾う</b><span>「まあ」「一応」「本当は」が出たら、そこに悩みと夢がある。</span></div>
+  </div></section>
+  <section><h2>ほかの会話練習との違い</h2>
+    <table class="stack cmp"><thead><tr><th></th><th>AI雑談アプリ</th><th>AI営業ロープレ</th><th>ききじょうず道場</th></tr></thead><tbody>
+      <tr><td>ゴール</td><td>AIと話すこと自体</td><td>商談を進める</td><td>信頼と情報の両方を取る</td></tr>
+      <tr><td>採点</td><td>なし</td><td>トークの内容</td><td>情報50点＋信頼50点</td></tr>
+      <tr><td>質問</td><td>自由</td><td>聞き出すのが前提</td><td>減らすほど有利</td></tr>
+      <tr><td>その場の手応え</td><td>なし</td><td>終わってから評価</td><td>好感度・警戒度が一言ごとに動く</td></tr>
+      <tr><td>くり返し</td><td>—</td><td>決まったシナリオ</td><td>相手のプロフィールと場面が毎回変わる</td></tr>
+    </tbody></table>
+    <p class="note">相手のプロフィールは毎回ランダムなので、答えを覚えても攻略できません。会話の技そのものが身につくように作っています。</p></section>
+  <p><button class="pri" id="goLv">レベルをえらぶ</button></p>
+  </div>
+</main>
+
+<section id="play" class="hide">
+  <div class="game t-talk" id="gameWrap">
+    <div class="tabs" style="grid-column:1/-1"><button id="tbTalk" class="on sec">会話</button><button id="tbMemo" class="sec">メモ帳</button></div>
+    <div class="talk">
+      <div class="scene" id="scene"></div>
+      <div class="stats" id="stats"></div>
+      <div class="meters" id="meters"></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="inrow" id="inrow">
+        <button class="mic hide" id="mic" aria-label="音声入力" title="音声入力">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <textarea id="inp" rows="1" placeholder="話しかける（Enterで送信）"></textarea>
+        <button class="pri" id="send">送る</button>
+      </div>
+      <div class="err hide" id="perr"></div>
+      <div class="ctl">
+        <button class="sec" id="hintBtn">ヒント</button>
+        <label id="autoWrap" class="hide"><input type="checkbox" id="auto" checked> 話し終えたら自動で送る</label>
+        <label id="ttsWrap" class="hide"><input type="checkbox" id="tts"> 相手の声を聞く</label>
+        <button class="sec" id="quit">会話を終える</button>
+        <button class="sec" id="back">レベル選択へ</button>
+      </div>
+    </div>
+    <aside class="memo" id="memo">
+      <h3>メモ帳</h3>
+      <p class="note">わかったことを書き込む。最後にこのメモで採点します。</p>
+      <div id="memoF"></div>
+      <button class="pri hide" id="grade" style="margin-top:14px;width:100%">メモを確定して採点する</button>
+    </aside>
+  </div>
+</section>
+
+<section id="result" class="hide"><div class="res" id="resIn"></div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const toInt=(v,a,b)=>{v=Math.round(Number(v)||0);return clamp(v,a,b)};
+/* ===== 設定：CloudflareのWorkerのURLをここに入れる ===== */
+const API_URL='https://kikijozu-api.YOUR-SUBDOMAIN.workers.dev';
+/* ======================================================= */
+const apiReady=!API_URL.includes('YOUR-SUBDOMAIN');
+async function callOnce(prompt,opts){
+ let r;
+ try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,tier:opts.modelTier||'default'})})}
+ catch(e){throw{code:'network'}}
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.status===429)throw{code:j.error==='daily_limit'?'daily_limit':'rate_limited'};
+ if(!r.ok||typeof j.text!=='string')throw{code:'upstream_error'};
+ return{text:j.text};
+}
+async function callAI(prompt,opts={}){
+ const waits=[2000,5000,10000];
+ for(let i=0;;i++){
+  try{const res=await callOnce(prompt,opts);parseJ(res);return res}
+  catch(e){if(e&&e.code==='daily_limit')throw e;if(i>=waits.length)throw e;await new Promise(r=>setTimeout(r,waits[i]))}
+ }
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function makeDict(){
+ const rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=true;
+ let hp=()=>{},hf=()=>{},hs=()=>{},keep=false,on=false;
+ rec.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)hf({text:x[0].transcript});else it+=x[0].transcript}if(it)hp({text:it})};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){keep=false}};
+ rec.onend=()=>{if(keep){try{rec.start();return}catch(e){}}on=false;hs({state:'idle'})};
+ return{onPartial:f=>{hp=f},onFinal:f=>{hf=f},onState:f=>{hs=f},
+  start(){keep=true;if(!on){try{rec.start();on=true}catch(e){return Promise.reject({code:'busy'})}}hs({state:'listening'});return Promise.resolve()},
+  stop(){keep=false;try{rec.stop()}catch(e){}return Promise.resolve()}};
+}
+function makeTTS(){
+ const ss=window.speechSynthesis,P={airy:1.3,rounded:.9,glassy:1.15,buttery:1};
+ return{speak(lines){ss.cancel();return new Promise(res=>{lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(l.text);u.lang='ja-JP';u.pitch=P[l.voice]||1;u.rate=1.1;if(i===lines.length-1){u.onend=res;u.onerror=res}ss.speak(u)})})},stop(){ss.cancel()}};
+}
+
+const KEYS={gakubu:'学部・学年',shusshin:'出身地',koukou:'出身高校',bukatsu:'高校の部活',nyushi:'入試スタイル',ronin:'浪人の有無',heigan:'他に受けた大学',sumai:'住まい',baito:'バイト',circle:'サークル',kyodai:'兄弟構成',oya:'親の仕事',tanjo:'誕生月',needs:'今の悩み',yume:'将来の夢'};
+const W={needs:15,yume:15,oya:5,sumai:6,tanjo:6};
+const POOL={
+ fac:['経済学部','法学部','文学部','商学部','理工学部','生命医科学部','心理学部','社会学部','政策学部','スポーツ健康科学部','グローバル地域文化学部'],
+ shusshin:['滋賀県草津市','愛知県名古屋市','広島県福山市','大阪府堺市','兵庫県姫路市','福岡県久留米市','岡山県倉敷市','奈良県生駒市','静岡県浜松市','石川県金沢市','京都府宇治市','三重県四日市市','香川県高松市','東京都町田市'],
+ koukou:['地元の公立進学校','私立の中高一貫校','公立の普通科高校','私立のスポーツが強い高校','国際科のある公立高校','私立の進学校（共学）'],
+ bukatsu:['硬式テニス部','吹奏楽部','サッカー部','帰宅部','バスケ部','陸上部（長距離）','軽音部','弓道部','写真部','バレー部','野球部','演劇部'],
+ nyushi:['一般入試','公募推薦','指定校推薦','共通テスト利用','総合型選抜（AO）'],
+ ronin:['現役','一浪'],
+ heigan:['関西大学','立命館大学','神戸大学','大阪公立大学','関西学院大学','京都産業大学','名古屋大学','龍谷大学','広島大学','近畿大学'],
+ sumai:['大学の近くで一人暮らし','京田辺で一人暮らし','実家から1時間半かけて通学','出町柳あたりで一人暮らし','学生寮','西院で一人暮らし','実家から30分'],
+ baito:['塾講師','居酒屋','カフェ','コンビニの深夜','引越し','ホテルの配膳','アパレル','家庭教師','焼肉屋','してない'],
+ circle:['テニサー','軽音サークル','ボランティアサークル','学生団体（イベント運営）','入ってない','ダンスサークル','旅行サークル','写真サークル','フットサルサークル'],
+ kyodai:['一人っ子','姉が1人','兄と妹','弟が2人','双子の兄','妹が1人','兄が1人'],
+ oya:['公務員','メーカーの会社員','工務店の自営業','看護師','学校の先生','銀行員','飲食店の経営','歯医者','農家'],
+ needs:['就活で何がしたいかわからない','バイトとサークルの両立がしんどい','一人暮らしでお金が足りない','大学に仲いい友達が少ない','英語を話せるようになりたいけど続かない','最近恋人と別れた','留学に行くか迷っている','授業についていけない','実家に帰るか迷っている'],
+ yume:['地元に戻って先生になる','いつか起業してみたい','海外で働きたい','公務員になって安定したい','好きなことを仕事にしたいけどまだ見つかってない','広告業界に行きたい','研究者になりたい','カフェを開きたい']
+};
+function genProfile(){
+ const p={gakubu:pick(POOL.fac)+' '+pick([1,2,2,3,3,4])+'回生',tanjo:(1+Math.floor(Math.random()*12))+'月'};
+ for(const k of Object.keys(KEYS)) if(!p[k]) p[k]=pick(POOL[k]);
+ if(p.nyushi==='指定校推薦'||p.nyushi==='総合型選抜（AO）') p.heigan='受けてない（推薦で決まった）';
+ return p;
+}
+function fakeVal(k,truth){
+ if(k==='gakubu'){return pick(POOL.fac.filter(f=>!truth.startsWith(f)))+' '+truth.split(' ')[1]}
+ if(k==='tanjo')return ((parseInt(truth)+4)%12+1)+'月';
+ const a=(POOL[k]||[]).filter(v=>v!==truth);return a.length?pick(a):truth;
+}
+const HARD=['gakubu','shusshin','koukou','bukatsu','nyushi','ronin','heigan','sumai','baito','circle','kyodai','oya','tanjo'];
+const LV=[
+ {id:0,name:'はじめの一歩',scene:'同じ授業の人と、授業前の教室で隣の席になった。',turns:14,qcap:8,mul:.6,rap:50,freeHint:1,
+  targets:['gakubu','shusshin','bukatsu','baito','circle'],
+  chars:[{name:'ナナ',col:'#f2a03d',hair:1,voice:'airy',type:'人懐っこくてよくしゃべる。相手の話に「わかる〜」と乗ってくる。少しのきっかけで自分の話をどんどんする。'}],
+  rules:'いちばんやさしいレベル。プレイヤーがぎこちなくても優しく受け止め、自分から話題を広げて会話を助ける。警戒度はほとんど上げない。',open:[['ナナ','おはよ〜。この授業、朝イチなんほんましんどくない？笑']]},
+ {id:1,name:'初対面ランチ',scene:'同じ授業でたまに見かける人と、学食でたまたま相席になった昼休み。',turns:14,qcap:5,mul:1,rap:35,
+  targets:['gakubu','shusshin','bukatsu','sumai','baito','circle','nyushi','kyodai'],
+  chars:[{name:'ハルカ',col:'#ff6b35',hair:1,voice:'airy',type:'明るくて話好き。聞かれれば素直に答える。質問攻めは少し苦手。'}],
+  rules:'難易度は低め。仮説や自己開示にはよく乗ってくる。',open:[['ハルカ','あ、ここ空いてる？　この唐揚げ定食、量えぐくない？笑']]},
+ {id:2,name:'人見知りの後輩',scene:'サークルの新歓のあと、先輩として1回生と二人でカフェに入った。',turns:16,qcap:4,mul:1.2,rap:20,
+  targets:['gakubu','shusshin','bukatsu','sumai','baito','nyushi','kyodai','heigan','ronin','koukou'],
+  chars:[{name:'ソウタ',col:'#3fa7d6',hair:0,voice:'rounded',type:'人見知りで返事が短い。自分からは話を広げない。相手が先に自分の話をすると、同じ話題で少しずつ話し始める。年下なので敬語。'}],
+  rules:'直接の質問には一言だけで答える（例「…テニスです」）。プレイヤーが先に自分の話をしないと詳しく話さない。プレイヤーの自己開示が続くと好感度を多めに上げる。',open:[['ソウタ','…あ、どうも。今日はありがとうございます。']]},
+ {id:3,name:'警戒心の強い人',scene:'共通の友達ユウキの紹介で、初めて会う人と二人で夜ご飯。',turns:18,qcap:3,mul:1.6,rap:15,
+  targets:['gakubu','shusshin','koukou','bukatsu','nyushi','ronin','heigan','sumai','baito','circle','kyodai','oya'],
+  chars:[{name:'ミサキ',col:'#8e5bd6',hair:1,voice:'glassy',type:'頭の回転が速く、相手の意図に敏感。気になると「なんでそんなこと聞くん？」と突っ込む。'}],
+  rules:'質問が2回続いたら警戒度を+15以上。家族・住まい・誕生日・受験のことを文脈なしに聞かれたら+30以上にしてはぐらかす。情報を集めているような聞き方には「なんか面接みたいやな」と突っ込む。会話を楽しめていると感じたら警戒度を下げる。',open:[['ミサキ','はじめまして。ユウキから「とりあえず会ってみて」って言われたんやけど…今日ってなんの集まりなん？笑']]},
+ {id:4,name:'話を盛る人',scene:'バイト先に入ってきた同い年の新人と、閉店作業のあとの帰り道。',turns:18,qcap:3,mul:1.4,rap:30,lies:3,
+  targets:[...HARD.filter(k=>k!=='tanjo'),'needs'],
+  chars:[{name:'リョウ',col:'#e0a400',hair:2,voice:'buttery',type:'ノリがよくて適当。話を盛ったり、冗談で嘘をつく。本音はなかなか言わない。'}],
+  rules:'liesにある項目は、最初に話題になったときは必ず嘘の値を言う。好感度60以上になるか、プレイヤーが話の矛盾を指摘したら「いや実はな…」と本当の値を明かす。嘘の値はrevealedに含めない。',open:[['リョウ','おつかれー。いや今日マジで忙しかったな。俺、前のバイト先で店長やってくれって言われててんけどな笑']]},
+ {id:5,name:'質問ゼロ',scene:'ゼミ合宿の夜、宿の縁側でたまたま二人きりになった。',turns:20,qcap:0,mul:1.3,rap:25,
+  targets:[...HARD,'needs','yume'],
+  chars:[{name:'ユイ',col:'#1f9d6b',hair:1,voice:'rounded',type:'落ち着いていて聞き上手。自分のことはあまり話さないが、相手の話に共感すると自分の話もする。'}],
+  rules:'プレイヤーが疑問文で情報を聞いたら即ゲーム終了になるので、isQuestionは厳密に判定する。仮説の投げかけ（「〜やろ？」「〜っぽいよね」）や相づち（「ほんまに？」）はfalse。',open:[['ユイ','…星、けっこう見えるね。みんなまだ中で騒いでるわ。']]},
+ {id:6,name:'EX 飲み会',scene:'サークルの飲み会で、初対面の3人と同じテーブルになった。全員分のメモを埋める。',turns:22,qcap:4,mul:1.3,rap:30,
+  targets:['gakubu','shusshin','bukatsu','baito','circle','needs','yume'],
+  chars:[{name:'ケンタ',col:'#ff6b35',hair:2,voice:'buttery',type:'ノリがよく自分の話ばかりする。他人の話をよく遮る。自分の悩みは冗談でごまかす。'},
+         {name:'アヤ',col:'#3fa7d6',hair:1,voice:'airy',type:'聞き役で、自分の話はほぼしない。名指しで話を振られないと話さない。'},
+         {name:'タクミ',col:'#8e5bd6',hair:0,voice:'rounded',type:'無口。高校の部活の話題になると急に話す。'}],
+  rules:'3人が同じ場で話す。プレイヤーが誰に話しかけたかを判断し、話しかけられていない人も時々口をはさむ。linesは1〜3人分。好感度・警戒度はテーブル全体の空気として1つの値で返す。',
+  open:[['ケンタ','うぇーい、初めましてやんな！　とりあえず乾杯しよ乾杯！'],['アヤ','よろしくお願いします〜'],['タクミ','…どうも']]}
+];
+const DESC={0:'よくしゃべる相手と、まずは打ち解けて話が続く感覚をつかむ。ヒント無料。',1:'同じ授業でたまに見かける人と、たまたま二人になった。',2:'サークルに入ってきた人見知りの1回生と、先輩として二人きり。',3:'初対面で、こちらの意図に敏感な人と二人で話す。',4:'バイト先に入ってきた、話を盛るクセのある同い年の新人と。',5:'ゼミの仲間と二人きり。質問は1回もできない。',6:'初対面の3人と同じテーブル。全員分のメモを埋める。'};
+const ALT={
+ 0:[{s:'バイトの初出勤の日、同じ日に入った同い年の人と休憩室で。',o:[['ナナ','同じ日に入ったんやんね！　めっちゃ緊張するわ〜']]},
+    {s:'サークルの新歓で、たまたま隣に座った同じ1回生と。',o:[['ナナ','隣いい？　知り合いおらんくて、ちょっと助かった〜笑']]},
+    {s:'学食の行列で、前に並んでいた同じ授業の人と。',o:[['ナナ','あ、同じ授業の人やんね？　この行列、毎日えぐない？']]},
+    {s:'オープンキャンパスのスタッフで、同じ持ち場になった人と。',o:[['ナナ','今日一日よろしくね〜。案内とか、ちゃんとできるかな笑']]}],
+ 1:[{s:'同じ授業で隣に座った人と、授業後そのまま空きコマを過ごすことに。',o:[['ハルカ','さっきの授業、後半ほぼ寝てたわ…ノートちょっと見せてもらってもいい？笑']]},
+    {s:'授業のグループワークで同じ班になった人と、終わったあとコンビニ前で。',o:[['ハルカ','おつかれー。発表なんとかなってよかったな。てか、ちゃんとしゃべるの初めてやんね']]},
+    {s:'急な雨で、同じ授業の人と校舎の入口で雨宿りしている。',o:[['ハルカ','うわ、めっちゃ降ってきた…今日に限って傘持ってきてないわ']]},
+    {s:'テスト前、図書館の席が空くのを待つ間、同じ授業の人と外のベンチで。',o:[['ハルカ','図書館満席やって。テスト前だけみんな急に勉強しだすよな笑']]}],
+ 2:[{s:'サークルの新歓BBQの片付けを、1回生と二人でしている。',o:[['ソウタ','…あの、これ、どこに持っていけばいいですか']]},
+    {s:'新歓の飲み会の帰り、たまたま同じ方面の1回生と電車で二人になった。',o:[['ソウタ','…あ、同じ方向なんですね。']]},
+    {s:'サークルの部室で、早く来すぎた1回生と二人きり。',o:[['ソウタ','…おつかれさまです。まだ誰も来てないですね']]},
+    {s:'学園祭の受付当番で、1回生と2時間同じシフトになった。',o:[['ソウタ','…よろしくお願いします。受付って、何すればいいんですか']]}],
+ 3:[{s:'友達のユウキに誘われた飲み会。ユウキが遅れていて、初対面の人と先に二人で待っている。',o:[['ミサキ','…ユウキ遅いな。あ、どうも。ユウキの友達？']]},
+    {s:'就活イベントの懇親会で、たまたま隣になった人と。',o:[['ミサキ','こういう懇親会って、何話したらいいかわからんくない？']]},
+    {s:'インターン説明会で同じグループだった人をお茶に誘ったら、来てくれた。',o:[['ミサキ','お茶くらいならええけど…なんで誘ってくれたん？']]},
+    {s:'友達の誕生日会で、主役以外に知り合いがいない人と隅の席になった。',o:[['ミサキ','…主役以外、知り合いおらんねんな私。']]}],
+ 4:[{s:'バイト先の休憩室で、同い年の新人と休憩がかぶった。',o:[['リョウ','休憩かぶったな〜。俺この前、店長より皿洗い速いって言われてん笑']]},
+    {s:'バイト先の飲み会の二次会で、同い年の新人と二人になった。',o:[['リョウ','二次会まで来るとかノリええやん。俺、飲み会で帰ったことないねん笑']]},
+    {s:'シフト終わりに、同い年の新人とラーメン屋に寄った。',o:[['リョウ','ここのラーメン、俺もう100回は来てるわ。いや嘘ちゃうで笑']]},
+    {s:'新人研修で一緒になった同い年と、研修後に駅まで歩いている。',o:[['リョウ','研修ダルかったな〜。俺こういうの慣れてるから余裕やったけど笑']]}],
+ 5:[{s:'終電を逃した夜、同じゼミの人と始発までファミレスにいる。',o:[['ユイ','…始発まであと3時間か。ドリンクバー何杯目やろ']]},
+    {s:'ゼミ発表の準備で、夜遅くまで研究室に二人残っている。',o:[['ユイ','…ちょっと休憩しよ。目がしぱしぱする']]},
+    {s:'ゼミの飲み会の帰り道、同じ方向の人と二人で歩いている。',o:[['ユイ','…夜風気持ちいいね。ちょっと歩いて帰ろかな']]},
+    {s:'先生の研究室で、先生を待つ間に同じゼミの人と二人きり。',o:[['ユイ','先生、30分遅れるって。…なんか静かやね']]}],
+ 6:[{s:'友達の誕生日パーティーで、知らない3人と同じテーブルになった。',o:[['ケンタ','主役の友達？　俺も俺も！　とりあえず乾杯しよ！'],['アヤ','はじめまして〜'],['タクミ','…どうも']]},
+    {s:'学園祭の打ち上げで、別の模擬店チームの3人と同じ鍋を囲むことに。',o:[['ケンタ','鍋つついたらもう友達やんな！'],['アヤ','お邪魔します〜'],['タクミ','…肉、入れます']]},
+    {s:'ゼミの合同飲み会で、他のゼミの3人と同じ席になった。',o:[['ケンタ','他ゼミの人と飲むの初めてやわ！　よろしく〜'],['アヤ','よろしくお願いします'],['タクミ','…よろしく']]},
+    {s:'バーベキューで、友達の友達3人と同じグリルの担当になった。',o:[['ケンタ','焼き担当は任せとき！　肉焼くのだけは得意やねん'],['アヤ','わ〜ありがとう'],['タクミ','…炭、足しときます']]}]
+};
+const lastPat={};
+const HAIRS=['M6 30q0-26 22-26t22 26q-4-14-22-14T6 30z','M5 50q-5-44 23-44t23 44l-7-2q2-26-16-28Q10 22 12 48z','M7 28l4-14 6 6 4-11 7 8 6-10 4 11 7-5 3 15q-9-9-21-9T7 28z'];
+const FACE={
+ normal:'<circle cx="21" cy="32" r="2.3" fill="#222"/><circle cx="35" cy="32" r="2.3" fill="#222"/><path d="M23 40q5 4 10 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>',
+ smile:'<path d="M18 33q3-4 6 0M32 33q3-4 6 0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M21 39q7 8 14 0z" fill="#c0392b"/><circle cx="15" cy="38" r="3" fill="#ff8a7a" opacity=".55"/><circle cx="41" cy="38" r="3" fill="#ff8a7a" opacity=".55"/>',
+ flat:'<circle cx="21" cy="32" r="2" fill="#222"/><circle cx="35" cy="32" r="2" fill="#222"/><path d="M24 41h8" stroke="#222" stroke-width="2" stroke-linecap="round"/>',
+ tense:'<path d="M17 27l7 2M39 27l-7 2" stroke="#222" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="32" r="2" fill="#222"/><circle cx="35" cy="32" r="2" fill="#222"/><path d="M22 42q1.5-2 3 0t3 0t3 0t3 0" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M45 20q3 5 0 7q-3-2 0-7z" fill="#5ab8ff"/>'
+};
+const ava=(c,h,s=48,m='normal')=>`<svg viewBox="0 0 56 60" width="${s}" height="${s}" aria-hidden="true"><path d="M8 60q4-14 20-14t20 14z" fill="${c}"/><circle cx="28" cy="29" r="20" fill="#f3d2b3"/><path d="${HAIRS[h]}" fill="#2a2333"/>${FACE[m]||FACE.normal}</svg>`;
+const mood=(rap,al)=>al>=60?'tense':(al>=35||rap<25)?'flat':rap>=55?'smile':'normal';
+
+let PR={unlocked:1,best:{}};
+try{PR=JSON.parse(localStorage.getItem('kikijozu-v1'))||PR}catch(e){}
+const saveP=()=>{try{localStorage.setItem('kikijozu-v1',JSON.stringify(PR))}catch(e){}};
+
+let S=null,D=null,T=null;
+if(apiReady)S=callAI;else $('noai').classList.remove('hide');
+let dBase='',autoT=null,pendAuto=false;
+Promise.resolve(SR?makeDict():null).then(x=>{D=x;if(!D)return;$('mic').classList.remove('hide');$('autoWrap').classList.remove('hide');
+ D.onPartial(({text})=>{clearTimeout(autoT);$('inp').value=dBase+text});
+ D.onFinal(({text})=>{dBase+=text;$('inp').value=dBase;clearTimeout(autoT);
+  if($('auto').checked)autoT=setTimeout(()=>{if(!$('inp').value.trim())return;if(busy){pendAuto=true;return}send(true)},1300)});
+ D.onState(({state})=>{$('mic').classList.toggle('on',state==='listening')});
+ $('mic').addEventListener('click',()=>{if($('mic').classList.contains('on')){D.stop().catch(()=>{});return}dBase=$('inp').value;D.start().catch(e=>{if(e&&e.code==='not_granted')$('mic').classList.add('hide')})});
+});
+Promise.resolve(window.speechSynthesis?makeTTS():null).then(x=>{T=x;if(T)$('ttsWrap').classList.remove('hide')});
+
+function show(id){for(const s of ['home','play','result'])$(s).classList.toggle('hide',s!==id);scrollTo(0,0)}
+function renderHome(){
+ $('lvgrid').innerHTML=LV.map(l=>{const lock=false;const b=PR.best[l.id];
+  return `<button class="lv" data-lv="${l.id}" ${lock?'disabled':''}><span class="n">${l.id===0?'はじめて':l.id===6?'EXTRA':'LEVEL '+l.id}${lock?'　🔒':''}</span><h3>${esc(l.name)}</h3><p>${esc(DESC[l.id])}</p>
+  <div class="meta"><span class="chip">${l.turns}ターン</span><span class="chip">質問${l.qcap===0?'禁止':l.qcap+'回まで'}</span><span class="chip">${l.targets.length*l.chars.length}項目</span></div>
+  <span class="best">${b?'ベスト：'+b.rank+'（'+b.score+'点）':'未クリア'}</span></button>`}).join('');
+}
+$('lvgrid').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b||b.disabled)return;if(!S){$('noai').classList.remove('hide');return}start(LV.find(l=>l.id==b.dataset.lv))});
+
+let G=null,busy=false;
+function start(lv){
+ const chars=lv.chars.map(c=>({...c,prof:genProfile(),lies:{}}));
+ if(lv.lies)for(const c of chars){const ks=[...lv.targets.filter(k=>k!=='needs')].sort(()=>Math.random()-.5).slice(0,lv.lies);for(const k of ks)c.lies[k]=fakeVal(k,c.prof[k])}
+ const pats=[{s:lv.scene,o:lv.open},...ALT[lv.id]];let pi;do{pi=Math.floor(Math.random()*pats.length)}while(pi===lastPat[lv.id]&&pats.length>1);lastPat[lv.id]=pi;
+ G={lv,chars,scene:pats[pi].s,log:pats[pi].o.map(([w,t])=>({who:w,text:t,mood:'normal'})),turn:0,q:0,hints:0,spont:0,rap:lv.rap,alert:0,hist:[],reveals:[],over:false,reason:''};
+ $('hintBtn').disabled=false;$('hintBtn').textContent=hintLabel();
+ $('memoF').innerHTML=chars.map((c,ci)=>`${chars.length>1?`<h4>${ava(c.col,c.hair,26)}${esc(c.name)}</h4>`:''}`+lv.targets.map(k=>`<div class="fld"><label for="m${ci}_${k}">${KEYS[k]}</label><input id="m${ci}_${k}" autocomplete="off"></div>`).join('')).join('');
+ $('grade').classList.add('hide');$('inrow').classList.remove('hide');$('perr').classList.add('hide');$('quit').disabled=false;
+ renderLog();renderStats();show('play');
+}
+function renderStats(){
+ const l=G.lv,left=l.turns-G.turn,md=mood(G.rap,G.alert);
+ $('scene').innerHTML=`<div class="who">${G.chars.map(c=>ava(c.col,c.hair,58,md)).join('')}</div><p><b style="color:var(--ink)">${esc(G.chars.map(c=>c.name).join('・'))}</b>　${esc(G.scene)}</p>`;
+ $('stats').innerHTML=`<span class="st ${left<=3?'warn':''}">のこり <b>${left}</b> ターン</span><span class="st ${l.qcap===0?'warn':G.q>=l.qcap?'warn':''}">質問 <b>${G.q}</b> / ${l.qcap===0?'禁止':l.qcap}</span><span class="st">相手から話した <b>${G.spont}</b> 回</span><span class="st">出た情報 <b>${G.reveals.length}</b> / ${l.targets.length*G.chars.length}</span>`;
+ const L=G.last||{dr:0,da:0,note:''};
+ const dl=(v,goodUp)=>`<span class="dl ${v===0?'zr':(v>0)===goodUp?'up':'dn'}">${G.last?(v>0?'+':'')+v:''}</span>`;
+ $('meters').innerHTML=`<div class="mt"><span>好感度</span><i><b style="width:${G.rap}%;background:var(--ac)"></b></i><strong>${G.rap}</strong>${dl(L.dr,true)}</div>
+ <div class="mt"><span>警戒度</span><i><b style="width:${G.alert}%;background:var(--ng)"></b></i><strong>${G.alert}</strong>${dl(L.da,false)}</div>
+ <p class="why">${G.last&&L.note?'直前の一言：'+esc(L.note):'警戒度が100になると相手は帰ります。'}</p>`;
+}
+function renderLog(typing){
+ const cm=Object.fromEntries(G.chars.map(c=>[c.name,c]));
+ $('log').innerHTML=G.log.map(m=>{if(m.hint)return `<div class="hint"><b>ヒント：${esc(m.tech)}</b>　${esc(m.text)}<span class="ex">例）${esc(m.ex)}</span></div>`;
+  if(m.sys)return `<div class="sys">${esc(m.text)}</div>`;
+  if(m.who==='あなた'){const f=m.fx,s=(v,g)=>`<span class="${v===0?'zr':(v>0)===g?'up':'dn'}">${v>0?'+':''}${v}</span>`;
+   return `<div class="msg me"><div><div class="b">${esc(m.text)}</div>${f?`<div class="fx">${f.sp?'<span class="up">相手が自分から話した</span>':''}${f.got?`<span class="up">情報+${f.got}</span>`:''}${f.q?'<span class="qq">質問</span>':''}<span>好感度 ${s(f.dr,true)}</span><span>警戒度 ${s(f.da,false)}</span></div>`:''}</div></div>`}
+  const c=cm[m.who]||G.chars[0];return `<div class="msg">${ava(c.col,c.hair,38,m.mood)}<div><div class="nm">${esc(m.who)}</div><div class="b">${esc(m.text)}</div></div></div>`}).join('')+(typing?`<div class="msg typing">${ava(G.chars[0].col,G.chars[0].hair,38)}<div class="b">…</div></div>`:'');
+ $('log').scrollTop=$('log').scrollHeight;
+}
+function prompt(t){
+ const l=G.lv;
+ const chars=G.chars.map(c=>`■${c.name}\n性格：${c.type}\n隠しプロフィール：${JSON.stringify(Object.fromEntries(l.targets.map(k=>[k,c.prof[k]])))}${Object.keys(c.lies).length?'\nlies（最初は嘘をつく項目と嘘の値）：'+JSON.stringify(c.lies):''}`).join('\n');
+ const hist=G.log.filter(m=>!m.hint).map(m=>m.sys?`（${m.text}）`:`${m.who}：${m.text}`).join('\n');
+ return `あなたは会話トレーニングゲーム「ききじょうず道場」で相手役の大学生を演じます。出力はJSONだけ。
+【場面】${G.scene}
+【登場人物】
+${chars}
+【このレベルのルール】${l.rules}
+【今の状態】好感度 ${G.rap}/100、警戒度 ${G.alert}/100、ターン ${G.turn}/${l.turns}
+【共通ルール】
+- 自然な大学生の話し言葉で、1人1〜3文と短めに。出身地の方言を少しだけにじませる。
+- 最初の場面の話題に引きずられず、プレイヤーの発言に合わせて話題を自然に移す。同じ話題やフレーズを繰り返さない。ときどき自分から別の話題を振ったり、場面の小さなできごと（店員、電車のアナウンス、天気、周りの人など）を入れてよい。
+- プロフィールを自分から一気に話さない。1ターンで明かすのは最大2項目。
+- プレイヤーが自分の話をした（自己開示）、推測を投げた（「〜っぽいね」「〜やろ」）、前の発言を拾って広げた、ときは関連する本当の情報をつい話す。外れた推測には訂正の形で本当のことを言う。
+- 直接の質問には答えてよいが、そっけなめ。質問が続くと警戒度を上げる。
+- 唐突に家族・住まい・誕生日・受験に踏み込まれたら警戒度を大きく上げて、はぐらかす。
+- 警戒度が高いほど返事は短く、はぐらかす。好感度が高いほど自分から話を広げる。
+- needs（悩み）とyume（将来の夢）は、好感度60以上で、かつプレイヤーが自分の悩みや本音を話したときだけ話す。
+- プロフィールにないことは自由に作ってよいが、プロフィールと矛盾させない。AIやゲームであることには触れない。
+【これまでの会話】
+${hist}
+【プレイヤーの最新の発言】「${t}」
+
+出力形式（JSONのみ）：
+{"lines":[{"who":"名前","text":"返事"}],"revealed":[{"who":"名前","key":"項目キー","how":"self"}],"spontaneous":false,"isQuestion":false,"rapport":0,"alert":0,"note":"判定理由を20字以内"}
+- revealed.how：その情報の出方。"self"＝聞かれていないのに相手が自分から話した、"tech"＝プレイヤーの推測・自己開示・話の広げ方に乗って話した、"question"＝直接の質問に答えた。
+- spontaneous：相手が、聞かれていない自分の話を付け足したり、自分から話題を広げたりしたらtrue。打ち解けているほど起きやすい。
+- isQuestion：最新の発言が、相手の情報を直接たずねる疑問文ならtrue。相づち（「ほんまに？」「え、そうなん？」）や推測の投げかけ（「〜やろ？」）はfalse。
+- rapport：好感度の変化（-10〜15の整数）。alert：警戒度の変化（-10〜40の整数）。
+- revealed：この返事で本当の値を明かした項目（嘘の値は含めない）。項目キー：${l.targets.join(', ')}`;
+}
+function parseJ(x){const s=typeof x==='string'?x:(x&&x.text)||'';const m=s.match(/\{[\s\S]*\}/);if(!m)throw{code:'parse'};return JSON.parse(m[0])}
+async function send(auto){
+ const t=$('inp').value.trim();if(!t||busy||G.over)return;
+ clearTimeout(autoT);pendAuto=false;dBase='';
+ if(D&&$('mic').classList.contains('on')&&!(auto===true&&$('auto').checked))D.stop().catch(()=>{});
+ busy=true;$('send').disabled=true;$('perr').classList.add('hide');
+ G.log.push({who:'あなた',text:t});G.turn++;$('inp').value='';renderLog(true);
+ let r;
+ try{const res=await S(prompt(t),{modelTier:'default',cache:false});r=parseJ(res)}
+ catch(e){G.log.pop();G.turn--;$('inp').value=t;renderLog();
+  $('perr').textContent=e&&e.code==='daily_limit'?'今日はここまでです。また明日遊んでください。':e&&e.code==='network'?'通信できませんでした。電波を確認して、もう一度送ってください。':e&&e.code==='rate_limited'?'少し混み合っています。数秒おいてもう一度送ってください。':e&&e.code==='not_granted'?'AIの利用が許可されていません。':'返事を受け取れませんでした。もう一度送ってください。';
+  $('perr').classList.remove('hide');busy=false;$('send').disabled=false;return}
+ const l=G.lv,q=!!r.isQuestion;let da=toInt(r.alert,-10,40)*l.mul;const dr=toInt(r.rapport,-10,15);
+ if(q){G.q++;if(G.q>l.qcap&&l.qcap>0)da+=20}
+ const pa=G.alert,pr=G.rap;
+ G.alert=Math.round(clamp(G.alert+da));G.rap=clamp(G.rap+dr);
+ G.last={dr:G.rap-pr,da:G.alert-pa,note:String(r.note||'')};
+ const me=G.log[G.log.length-1];
+ const sp=!!r.spontaneous;if(sp)G.spont++;
+ const names=G.chars.map(c=>c.name);
+ const md=mood(G.rap,G.alert);
+ for(const ln of (r.lines||[]).slice(0,3)){if(ln&&ln.text)G.log.push({who:names.includes(ln.who)?ln.who:names[0],text:String(ln.text),mood:md})}
+ let got=0;
+ for(const v of (r.revealed||[])){const who=names.includes(v.who)?v.who:names[0];if(l.targets.includes(v.key)&&!G.reveals.some(x=>x.who===who&&x.key===v.key)){const how=['self','tech','question'].includes(v.how)?v.how:(q?'question':'tech');G.reveals.push({turn:G.turn,who,key:v.key,said:t,how});got++}}
+ me.fx={dr:G.last.dr,da:G.last.da,q,sp,got};
+ G.hist.push({turn:G.turn,said:t,q,rap:G.rap,alert:G.alert,note:String(r.note||'')});
+ if(q&&l.qcap===0){G.log.push({sys:1,text:`${names[0]}「…なんか、急に質問してくるやん」　空気が止まった。質問ゼロ失敗。`});end('question')}
+ else if(G.alert>=100){G.log.push({sys:1,text:`${names.join('と')}は「ごめん、ちょっと用事思い出したわ」と帰ってしまった。`});end('alert')}
+ else if(G.turn>=l.turns){G.log.push({sys:1,text:'時間になった。お開きです。'});end('turns')}
+ renderLog();renderStats();busy=false;$('send').disabled=false;
+ if(pendAuto&&!G.over&&$('inp').value.trim()){setTimeout(()=>send(true),300);return}
+ if(T&&$('tts').checked&&!(D&&$('mic').classList.contains('on'))){const cm=Object.fromEntries(G.chars.map(c=>[c.name,c]));const ls=(r.lines||[]).filter(x=>x&&x.text).map(x=>({text:String(x.text).slice(0,600),voice:(cm[x.who]||G.chars[0]).voice}));if(ls.length)T.speak(ls).catch(()=>{})}
+}
+function end(reason){
+ G.over=true;G.reason=G.reason||reason;$('inrow').classList.add('hide');$('quit').disabled=true;$('hintBtn').disabled=true;$('grade').classList.remove('hide');
+ if(D&&$('mic').classList.contains('on'))D.stop().catch(()=>{});
+ if(reason==='manual'){G.log.push({sys:1,text:'会話を切り上げた。'});renderLog()}
+ setTab('memo');
+}
+$('send').addEventListener('click',send);
+$('inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+$('inp').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px'});
+$('quit').addEventListener('click',()=>{if(!G.over&&!busy)end('manual')});
+$('hintBtn').addEventListener('click',async()=>{
+ if(!G||G.over||busy)return;const l=G.lv,b=$('hintBtn');busy=true;b.disabled=true;b.textContent='考え中…';
+ const left=G.chars.map(c=>`${c.name}：${l.targets.filter(k=>!G.reveals.some(x=>x.who===c.name&&x.key===k)).map(k=>KEYS[k]).join('、')}`).join('\n');
+ const p=`会話トレーニングゲームのコーチです。JSONだけ出力。
+【場面】${G.scene}
+【相手】${G.chars.map(c=>c.name+'（'+c.type+'）').join(' / ')}
+【質問】${l.qcap===0?'質問は禁止。疑問文の例は絶対に出さない。':'あと'+Math.max(0,l.qcap-G.q)+'回まで。できれば質問以外の方法をすすめる。'}
+【まだ相手から出ていない情報】
+${left}
+【これまでの会話】
+${G.log.filter(m=>!m.hint).map(m=>m.sys?`（${m.text}）`:`${m.who}：${m.text}`).join('\n')}
+直前の相手の発言を材料にして、まだ出ていない情報に自然につなげる次の一言を1つ提案する。技は「仮説を投げる」「芋づる」「先に自分が話す」「ひっかかりを拾う」のどれか。相手の答えそのもの（正解）は書かない。
+{"tech":"技の名前","hint":"なぜ今それが効くか35字以内","example":"次に言う一言の例（40字以内）"}`;
+ try{const r=parseJ(await S(p,{modelTier:'quick',cache:false}));G.hints++;G.log.push({hint:1,tech:String(r.tech||''),text:String(r.hint||''),ex:String(r.example||'')});renderLog()}
+ catch(e){$('perr').textContent='ヒントを受け取れませんでした。もう一度押してください。';$('perr').classList.remove('hide')}
+ busy=false;b.textContent=hintLabel();b.disabled=G.over;
+});
+function hintLabel(){return G&&G.lv.freeHint?'ヒント（無料）':'ヒント（−2点）'}
+$('back').addEventListener('click',()=>{if(T)T.stop&&T.stop();renderHome();show('home')});
+function setTab(t){$('gameWrap').className='game t-'+t;$('tbTalk').classList.toggle('on',t==='talk');$('tbMemo').classList.toggle('on',t==='memo')}
+$('tbTalk').addEventListener('click',()=>setTab('talk'));$('tbMemo').addEventListener('click',()=>setTab('memo'));
+
+$('grade').addEventListener('click',async()=>{
+ const l=G.lv,btn=$('grade');btn.disabled=true;btn.textContent='採点中…';
+ const memo=G.chars.map((c,ci)=>Object.fromEntries(l.targets.map(k=>[k,$(`m${ci}_${k}`).value.trim()])));
+ const truth=G.chars.map(c=>({who:c.name,...Object.fromEntries(l.targets.map(k=>[k,c.prof[k]]))}));
+ const p=`会話練習ゲームの採点です。JSONだけ出力。
+正解プロフィール：${JSON.stringify(truth)}
+プレイヤーのメモ（同じ順番）：${JSON.stringify(memo)}
+会話ログ：
+${G.log.filter(m=>!m.hint).map(m=>m.sys?`（${m.text}）`:`${m.who}：${m.text}`).join('\n')}
+各人物・各項目について、メモが正解と実質的に合っていればok:true（表記ゆれ・言い換え・おおまかな一致は可。出身地は都道府県が合えば可。学部・学年は学部が合えば可。悩み・夢は趣旨が合えば可）。空欄はfalse。
+このゲームの目的は「自然な会話の中で、信頼関係を築きながら相手の情報も知ること」。質問攻めではなく、相手が自分から話したくなる会話が理想。
+- good：うまかった点を2つ。プレイヤーの実際の発言を短く引用し、それで相手がどう反応したか（自分から話し始めた、打ち解けた など）を具体的に。各70字以内。
+- improve：次に意識することを1つだけ。疑問文で聞くことはすすめない。「推測を投げる」「先に自分が話す」「芋づる」「ひっかかりを拾う」のどれかで、この会話のどの場面でどう言えばよかったかを具体的に。70字以内。
+- phrases：この会話の相手や場面に限らず、実際の会話でそのまま使える一言を3つ。技の名前と一言のセット（一言は30字以内、疑問文にしない）。
+- comment：はげます総評を40字以内。
+{"items":[{"who":"名前","key":"項目キー","ok":true}],"good":["",""],"improve":[""],"phrases":[{"tech":"技の名前","line":"一言"}],"comment":""}`;
+ let r=null;
+ try{r=parseJ(await S(p,{modelTier:'complex',cache:false}))}catch(e){}
+ const items=[];
+ G.chars.forEach((c,ci)=>l.targets.forEach(k=>{const m=memo[ci][k];let ok;
+  const f=r&&(r.items||[]).find(x=>x.who===c.name&&x.key===k);
+  ok=f?!!f.ok&&!!m:(!!m&&(c.prof[k].includes(m)||m.includes(c.prof[k].split(/[（ ]/)[0])));
+  items.push({who:c.name,key:k,memo:m,truth:c.prof[k],ok,rev:G.reveals.find(x=>x.who===c.name&&x.key===k)})}));
+ let max=0,got=0;for(const it of items){const w=W[it.key]||10;max+=w;if(it.ok)got+=(it.rev&&it.rev.how==='question')?w/2:w}
+ const info=got/max;
+ const infoPt=Math.round(info*50);
+ const spPt=Math.min(10,G.spont*2.5),trustPt=Math.round(G.rap/100*30+spPt+(1-G.alert/100)*10);
+ const pen=(l.freeHint?0:G.hints*2)+(G.reason==='question'?10:0);
+ let score=Math.round(clamp(infoPt+trustPt-pen));
+ let rank=score>=90?'S':score>=75?'A':score>=60?'B':score>=40?'C':'D';
+ if((G.reason==='alert'||G.reason==='question')&&'SAB'.includes(rank))rank='C';
+ const prev=PR.best[l.id];if(!prev||score>prev.score)PR.best[l.id]={rank,score};
+ const cleared='SAB'.includes(rank);if(cleared&&l.id<6&&PR.unlocked<=l.id)PR.unlocked=l.id+1;saveP();
+ btn.disabled=false;btn.textContent='メモを確定して採点する';
+ renderResult({items,info,score,rank,r,cleared,got,max,infoPt,trustPt});
+});
+function renderResult(R){
+ const l=G.lv,why={question:'質問してしまい終了',alert:'警戒されて相手が帰った',turns:'ターン終了',manual:'自分で切り上げ'}[G.reason]||'';
+ const nxt=LV.find(x=>x.id===l.id+1);const multi=G.chars.length>1;
+ $('resIn').innerHTML=`<div class="hero"><div class="rank">${R.rank}</div><div><h2>${esc(l.name)}　${R.score}点</h2><p>${esc(why)}${G.hints?'　｜　ヒント'+G.hints+'回':''}${R.r&&R.r.comment?'　｜　'+esc(R.r.comment):''}</p>
+ <div class="bars"><div class="bar"><span>情報</span><i><b style="width:${R.infoPt*2}%"></b></i><span>${R.infoPt}/50</span></div>
+ <div class="bar"><span>信頼</span><i><b style="width:${R.trustPt*2}%;background:var(--ok)"></b></i><span>${R.trustPt}/50</span></div></div>
+ <p style="margin-top:10px;font-size:14px">好感度 ${G.rap}　｜　警戒度 ${G.alert}　｜　相手から話した ${G.spont}回　｜　質問 ${G.q}回　｜　当たった項目 ${R.items.filter(i=>i.ok).length}/${R.items.length}</p></div></div>
+ ${R.r&&R.r.good?`<div class="sec2"><h3>ふりかえり</h3><div class="fb"><div><b class="okc">うまかった</b><ul>${(R.r.good||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b style="color:var(--ai)">次はこれだけ意識する</b><ul>${(R.r.improve||[]).slice(0,1).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>`:''}
+ ${R.r&&Array.isArray(R.r.phrases)&&R.r.phrases.length?`<div class="sec2"><h3>今日使える一言</h3><div class="fb">${R.r.phrases.slice(0,3).map(p=>`<div><b style="color:var(--ac)">${esc(p&&p.tech)}</b><p style="margin:6px 0 0;font-size:18px;font-weight:700">「${esc(p&&p.line)}」</p></div>`).join('')}</div></div>`:''}
+ <div class="sec2"><h3>答え合わせ</h3><p class="note" style="margin-top:0">相手が自分から話した・技に乗って話した情報は満点、質問で聞いた情報は半分の点数です。</p><table class="stack"><thead><tr>${multi?'<th>人</th>':''}<th>項目</th><th>あなたのメモ</th><th>正解</th><th>判定</th><th>出方</th></tr></thead><tbody>
+ ${R.items.map(i=>`<tr>${multi?`<td>${esc(i.who)}</td>`:''}<td>${KEYS[i.key]}</td><td>${esc(i.memo||'（空欄）')}</td><td>${esc(i.truth)}</td><td class="${i.ok?'okc':'ngc'}">${i.ok?(i.rev&&i.rev.how==='question'?'△':'○'):'×'}</td><td>${i.rev?`${{self:'自分から',tech:'技に乗って',question:'質問で'}[i.rev.how]||''}（T${i.rev.turn}「${esc(i.rev.said.slice(0,36))}」）`:'出てない'}</td></tr>`).join('')}</tbody></table></div>
+ <div class="sec2"><h3>空気の動き</h3><p class="note" style="margin-top:0">各ターンのあなたの発言と、そのあとの好感度（柿色）・警戒度（赤）。<span class="q">？</span>は質問に数えられた発言。</p><div class="tl">
+ ${G.hist.map(h=>`<div class="tr"><b>T${h.turn}</b><div>${h.q?'<span class="q">？ </span>':''}${esc(h.said.slice(0,70))}${h.note?`<div class="note">${esc(h.note)}</div>`:''}</div><div class="mini"><i><b style="width:${h.rap}%;background:var(--ac)"></b></i><i><b style="width:${h.alert}%;background:var(--ng)"></b></i></div></div>`).join('')||'<p class="note">発言なし</p>'}</div></div>
+ <div class="acts"><button class="pri" id="again">もう一度（相手は別人）</button>${nxt?`<button class="pri" id="next">次へ：${esc(nxt.name)}</button>`:''}<button class="sec" id="home2">レベル選択へ</button></div>`;
+ $('again').addEventListener('click',()=>start(l));$('home2').addEventListener('click',()=>{renderHome();show('home')});
+ if($('next'))$('next').addEventListener('click',()=>start(nxt));
+ show('result');
+}
+function hTab(a){$('pLv').classList.toggle('hide',a!=='lv');$('pAb').classList.toggle('hide',a!=='ab');
+ $('htLv').classList.toggle('on',a==='lv');$('htAb').classList.toggle('on',a==='ab');
+ $('htLv').setAttribute('aria-selected',a==='lv');$('htAb').setAttribute('aria-selected',a==='ab')}
+$('htLv').addEventListener('click',()=>hTab('lv'));$('htAb').addEventListener('click',()=>hTab('ab'));
+$('goLv').addEventListener('click',()=>{hTab('lv');scrollTo(0,0)});
+renderHome();
+}
+</script>
+</body>
+</html>
