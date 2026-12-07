@@ -194,7 +194,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 const toInt=(v,a,b)=>{v=Math.round(Number(v)||0);return clamp(v,a,b)};
 /* ===== 設定：CloudflareのWorkerのURLをここに入れる ===== */
-const API_URL='https://kikijozu-api.YOUR-SUBDOMAIN.workers.dev';
+const API_URL='https://dry-darkness-849e.7010uno19.workers.dev';
 /* ======================================================= */
 const apiReady=!API_URL.includes('YOUR-SUBDOMAIN');
 async function callOnce(prompt,opts){
